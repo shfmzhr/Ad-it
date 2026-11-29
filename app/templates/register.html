@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Sign up{% endblock %}
+{% block content %}
+<div class="card narrow">
+  <h2>Create your account</h2>
+  <form method="post" action="/register" class="stack">
+    {{ m.csrf() }}
+    <label>Email <input type="email" name="email" value="{{ email }}" required autofocus></label>
+    <label>Password (min 8 characters) <input type="password" name="password" minlength="8" required></label>
+    <label>Confirm password <input type="password" name="confirm" minlength="8" required></label>
+    <button class="btn btn-primary">Sign up</button>
+  </form>
+  <p class="muted">Already registered? <a href="/login">Log in</a></p>
+</div>
+{% endblock %}

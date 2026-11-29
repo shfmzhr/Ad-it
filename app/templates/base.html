@@ -1,0 +1,35 @@
+{% import "_macros.html" as m with context %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Ad-it{% endblock %} &middot; Ad-it</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body {% if autorefresh %}data-autorefresh="1"{% endif %}>
+<header class="nav">
+  <a class="brand" href="/">Ad<span>-it</span></a>
+  {% if user %}
+  <nav>
+    <a href="/dashboard">Dashboard</a>
+    <a href="/projects">Projects</a>
+    <a href="/videos">Videos</a>
+    <a href="/posts">Schedule</a>
+  </nav>
+  <form method="post" action="/logout" class="inline">{{ m.csrf() }}<button class="btn btn-small">Log out ({{ user.email }})</button></form>
+  {% else %}
+  <nav><a href="/login">Log in</a><a class="btn btn-primary btn-small" href="/register">Sign up</a></nav>
+  {% endif %}
+</header>
+{% if settings.DRY_RUN_YOUTUBE %}
+<div class="banner">Dry-run mode is ON: scheduled posts are simulated and nothing is sent to YouTube.</div>
+{% endif %}
+<main class="container">
+  {% for kind, message in flashes %}<div class="flash flash-{{ kind }}">{{ message }}</div>{% endfor %}
+  {% block content %}{% endblock %}
+</main>
+<footer class="footer">Ad-it &middot; automated product video publishing &middot; storage: {{ storage_name }}</footer>
+<script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+<div class="card narrow">
+  <h2>Log in</h2>
+  <form method="post" action="/login" class="stack">
+    {{ m.csrf() }}
+    <label>Email <input type="email" name="email" value="{{ email }}" required autofocus></label>
+    <label>Password <input type="password" name="password" required></label>
+    <button class="btn btn-primary">Log in</button>
+  </form>
+  <p class="muted">No account yet? <a href="/register">Sign up</a></p>
+</div>
+{% endblock %}

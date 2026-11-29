@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Videos{% endblock %}
+{% block content %}
+<h1>Videos</h1>
+<p class="muted">Generate your product videos with any external tool, then upload them here. They are stored in {{ storage_name }}.</p>
+
+<form method="post" action="/videos/upload" enctype="multipart/form-data" class="card stack">
+  {{ m.csrf() }}
+  <label>Video file(s) ({{ exts }}; max {{ max_mb }} MB each)
+    <input type="file" name="videos" accept="video/*" multiple required></label>
+  <label>Project (optional)
+    <select name="project_id">
+      <option value="">&mdash; none &mdash;</option>
+      {% for p in projects %}<option value="{{ p.id }}">{{ p.name }}</option>{% endfor %}
+    </select></label>
+  <button class="btn btn-primary" data-busy="Uploading...">Upload</button>
+</form>
+
+{% if videos %}
+<div class="grid3">
+  {% for v in videos %}
+  <div class="card">
+    <video controls preload="metadata" src="/media/{{ v.storage_key }}"></video>
+    <h3><a href="/videos/{{ v.id }}">{{ v.label }}</a></h3>
+    <p class="muted small">{{ m.size(v.size_bytes) }}{% if v.project %} &middot; {{ v.project.name }}{% endif %} &middot; {{ m.dt(v.created_at) }}</p>
+    <a class="btn btn-small btn-primary" href="/videos/{{ v.id }}/schedule">Schedule</a>
+  </div>
+  {% endfor %}
+</div>
+{% else %}<p class="muted">No videos uploaded yet.</p>{% endif %}
+{% endblock %}

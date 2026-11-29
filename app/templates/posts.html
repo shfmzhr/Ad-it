@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Schedule{% endblock %}
+{% block content %}
+<h1>Scheduled &amp; published posts</h1>
+<div class="tabs">
+  <a class="{{ 'active' if not active }}" href="/posts">All</a>
+  <a class="{{ 'active' if active == 'scheduled' }}" href="/posts?status=scheduled">Scheduled ({{ counts.scheduled }})</a>
+  <a class="{{ 'active' if active == 'pending' }}" href="/posts?status=pending">Pending ({{ counts.pending }})</a>
+  <a class="{{ 'active' if active == 'published' }}" href="/posts?status=published">Published ({{ counts.published }})</a>
+  <a class="{{ 'active' if active == 'failed' }}" href="/posts?status=failed">Failed ({{ counts.failed }})</a>
+</div>
+{% if posts %}
+<table class="table"><thead><tr><th>Post</th><th>Publish at</th><th>Status</th><th>YouTube</th><th></th></tr></thead>
+<tbody>{% for p in posts %}{{ m.post_row(p) }}{% endfor %}</tbody></table>
+{% else %}<p class="muted">Nothing here yet. <a href="/videos">Choose a video to schedule.</a></p>{% endif %}
+{% endblock %}

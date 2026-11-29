@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit scheduled post' if post else 'Schedule video' }}{% endblock %}
+{% block content %}
+<p><a href="{{ '/posts' if post else '/videos/' ~ video.id }}">&larr; Back</a></p>
+<h1>{{ 'Edit scheduled post' if post else 'Schedule on YouTube' }}</h1>
+
+{% if not can_publish %}
+<div class="flash flash-error">Connect your YouTube account on the <a href="/dashboard">dashboard</a> before scheduling.</div>
+{% endif %}
+
+<div class="split">
+  <div>
+    {% if video %}
+    <video controls preload="metadata" src="/media/{{ video.storage_key }}" class="big"></video>
+    <p class="muted small">{{ video.label }} &middot; {{ m.size(video.size_bytes) }}</p>
+    {% else %}<p class="muted">The video file was deleted. You can still review this post.</p>{% endif %}
+    {% if post and post.error %}<p class="error-text">Last error: {{ post.error }}</p>{% endif %}
+  </div>
+  <form method="post" action="{{ '/posts/' ~ post.id ~ '/edit' if post else '/videos/' ~ video.id ~ '/schedule' }}" enctype="multipart/form-data" class="card stack" id="schedule-form">
+    {{ m.csrf() }}
+    <label>YouTube title * <input name="title" value="{{ form.title }}" maxlength="100" required></label>
+    <label>Description <textarea name="description" rows="6">{{ form.description }}</textarea></label>
+    <label>Tags (comma separated) <input name="tags" value="{{ form.tags }}"></label>
+    <label>Visibility
+      <select name="privacy">
+        {% for o in privacy_options %}<option value="{{ o }}" {% if form.privacy == o %}selected{% endif %}>{{ o|capitalize }}</option>{% endfor %}
+      </select></label>
+    <label>Publish date &amp; time (your local time) *
+      <input type="datetime-local" id="when" data-utc="{{ form.scheduled_at_utc }}" required></label>
+    <input type="hidden" name="scheduled_at_utc" id="when-utc" value="{{ form.scheduled_at_utc }}">
+
+    <fieldset>
+      <legend>Thumbnail (optional)</legend>
+      {% if post and post.thumbnail_key %}
+      <p class="small">Current thumbnail:<br><img src="/media/{{ post.thumbnail_key }}" class="thumb" alt="thumbnail"></p>
+      <label class="check"><input type="checkbox" name="remove_thumbnail" value="1"> Remove current thumbnail</label>
+      {% endif %}
+      {% if images %}
+      <label>Use a project image
+        <select name="thumbnail_image_id">
+          <option value="">&mdash; none &mdash;</option>
+          {% for img in images %}<option value="{{ img.id }}" {% if form.thumbnail_image_id|string == img.id|string %}selected{% endif %}>{{ img.filename }}</option>{% endfor %}
+        </select></label>
+      {% endif %}
+      <label>&hellip;or upload one <input type="file" name="thumbnail_file" accept="image/jpeg,image/png,image/webp"></label>
+      <p class="muted small">YouTube only accepts custom thumbnails on verified channels; if rejected, the video still publishes.</p>
+    </fieldset>
+    <button class="btn btn-primary" {% if not can_publish %}disabled{% endif %}>{{ 'Save changes' if post else 'Schedule' }}</button>
+  </form>
+</div>
+{% endblock %}

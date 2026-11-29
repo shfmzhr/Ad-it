@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}{{ video.label }}{% endblock %}
+{% block content %}
+<p><a href="/videos">&larr; Videos</a></p>
+<h1>{{ video.label }}</h1>
+<div class="split">
+  <div>
+    <video controls preload="metadata" src="/media/{{ video.storage_key }}" class="big"></video>
+    <p class="muted small">{{ video.filename }} &middot; {{ m.size(video.size_bytes) }} &middot; uploaded {{ m.dt(video.created_at) }}</p>
+    <p><a class="btn btn-primary" href="/videos/{{ video.id }}/schedule">Schedule on YouTube</a></p>
+
+    <h2>Posts for this video</h2>
+    {% if posts %}
+    <table class="table"><thead><tr><th>Post</th><th>Publish at</th><th>Status</th><th>Link</th><th></th></tr></thead>
+    <tbody>{% for p in posts %}{{ m.post_row(p) }}{% endfor %}</tbody></table>
+    {% else %}<p class="muted">Not scheduled yet.</p>{% endif %}
+  </div>
+  <div class="card">
+    <h3>Organise</h3>
+    <form method="post" action="/videos/{{ video.id }}/edit" class="stack">
+      {{ m.csrf() }}
+      <label>Name <input name="label" value="{{ video.label }}" maxlength="150" required></label>
+      <label>Project
+        <select name="project_id">
+          <option value="">&mdash; none &mdash;</option>
+          {% for p in projects %}<option value="{{ p.id }}" {% if video.project_id == p.id %}selected{% endif %}>{{ p.name }}</option>{% endfor %}
+        </select></label>
+      <button class="btn btn-primary">Save</button>
+    </form>
+    <hr>
+    <form method="post" action="/videos/{{ video.id }}/delete" data-confirm="Delete this video file permanently?">{{ m.csrf() }}<button class="btn btn-danger">Delete video</button></form>
+  </div>
+</div>
+{% endblock %}

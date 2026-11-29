@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>Dashboard</h1>
+
+<div class="card">
+  <h3>YouTube connection</h3>
+  {% if user.youtube %}
+    <p>Connected channel: <strong>{{ user.youtube.channel_title }}</strong> <span class="muted small">(connected {{ m.dt(user.youtube.connected_at) }})</span></p>
+    <form method="post" action="/youtube/disconnect" data-confirm="Disconnect this YouTube account?">{{ m.csrf() }}<button class="btn btn-small btn-danger">Disconnect</button></form>
+  {% elif settings.youtube_configured %}
+    <p>Connect your channel so Ad-it can upload videos on your behalf (Google OAuth 2.0).</p>
+    <a class="btn btn-primary" href="/youtube/connect">Connect YouTube</a>
+  {% else %}
+    <p class="warn-text">Google OAuth is not configured yet. Add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET to your <code>.env</code> (see README).{% if settings.DRY_RUN_YOUTUBE %} Dry-run mode lets you test scheduling without it.{% endif %}</p>
+  {% endif %}
+</div>
+
+<div class="grid4">
+  <a class="stat" href="/posts?status=scheduled"><span class="num">{{ counts.scheduled }}</span>Scheduled</a>
+  <a class="stat" href="/posts?status=pending"><span class="num">{{ counts.pending }}</span>Pending</a>
+  <a class="stat" href="/posts?status=published"><span class="num">{{ counts.published }}</span>Published</a>
+  <a class="stat" href="/posts?status=failed"><span class="num">{{ counts.failed }}</span>Failed</a>
+</div>
+<p class="muted">{{ n_projects }} project(s) &middot; {{ n_videos }} video(s) &middot; <a href="/projects">New project</a> &middot; <a href="/videos">Upload video</a></p>
+
+<h2>Upcoming</h2>
+{% if upcoming %}
+<table class="table"><thead><tr><th>Post</th><th>Publish at</th><th>Status</th><th>Link</th></tr></thead>
+<tbody>{% for p in upcoming %}{{ m.post_row(p, False) }}{% endfor %}</tbody></table>
+{% else %}<p class="muted">Nothing scheduled. <a href="/videos">Pick a video to schedule.</a></p>{% endif %}
+
+{% if failed %}
+<h2>Failed</h2>
+<table class="table"><thead><tr><th>Post</th><th>Publish at</th><th>Status</th><th>Link</th></tr></thead>
+<tbody>{% for p in failed %}{{ m.post_row(p, False) }}{% endfor %}</tbody></table>
+<p><a href="/posts?status=failed">Manage failed posts</a></p>
+{% endif %}
+
+<h2>Recently published</h2>
+{% if published %}
+<table class="table"><thead><tr><th>Post</th><th>Scheduled for</th><th>Status</th><th>Link</th></tr></thead>
+<tbody>{% for p in published %}{{ m.post_row(p, False) }}{% endfor %}</tbody></table>
+{% else %}<p class="muted">No published videos yet.</p>{% endif %}
+{% endblock %}

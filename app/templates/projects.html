@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Projects{% endblock %}
+{% block content %}
+<h1>Projects</h1>
+<div class="split">
+  <div>
+    {% if projects %}
+    <div class="grid2">
+      {% for p in projects %}
+      <a class="card project-card" href="/projects/{{ p.id }}">
+        {% if p.images %}<img src="/media/{{ p.images[0].storage_key }}" alt="" loading="lazy">{% else %}<div class="placeholder">No images yet</div>{% endif %}
+        <h3>{{ p.name }}</h3>
+        <p class="muted small">{{ p.images|length }} image(s){% if p.price %} &middot; {{ p.price }}{% endif %}</p>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}<p class="muted">No projects yet. Create your first product project.</p>{% endif %}
+  </div>
+  <div class="card">
+    <h3>New project</h3>
+    <form method="post" action="/projects" class="stack">
+      {{ m.csrf() }}
+      <label>Project name * <input name="name" value="{{ form.get('name', '') }}" maxlength="120" required></label>
+      <label>Video title (YouTube) <input name="title" value="{{ form.get('title', '') }}" maxlength="100"></label>
+      <label>Description <textarea name="description" rows="4">{{ form.get('description', '') }}</textarea></label>
+      <label>Tags (comma separated) <input name="tags" value="{{ form.get('tags', '') }}"></label>
+      <label>Product link <input name="product_url" value="{{ form.get('product_url', '') }}" placeholder="https://"></label>
+      <label>Price <input name="price" value="{{ form.get('price', '') }}" maxlength="60"></label>
+      <button class="btn btn-primary">Create project</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

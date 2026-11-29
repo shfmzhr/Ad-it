@@ -1,0 +1,37 @@
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token }}">{% endmacro %}
+
+{% macro badge(status) %}
+{% set labels = {'scheduled': 'Scheduled', 'pending': 'Pending (uploading)', 'published': 'Published', 'failed': 'Failed'} %}
+<span class="badge badge-{{ status }}">{{ labels.get(status, status) }}</span>
+{% endmacro %}
+
+{% macro dt(value) %}{% if value %}<time class="local-time" datetime="{{ value.strftime('%Y-%m-%dT%H:%M:%SZ') }}">{{ value.strftime('%d %b %Y, %H:%M') }} UTC</time>{% else %}&mdash;{% endif %}{% endmacro %}
+
+{% macro size(n) %}{% if n >= 1048576 %}{{ '%.1f' % (n / 1048576) }} MB{% else %}{{ '%.0f' % (n / 1024) }} KB{% endif %}{% endmacro %}
+
+{% macro post_row(p, with_actions=True) %}
+<tr>
+  <td>
+    <strong>{{ p.title }}</strong>
+    {% if p.video %}<div class="muted small">Video: <a href="/videos/{{ p.video.id }}">{{ p.video.label }}</a></div>{% else %}<div class="muted small">Video was deleted</div>{% endif %}
+    {% if p.error %}<div class="small error-text">{{ p.error }}</div>{% endif %}
+    {% if p.note %}<div class="small warn-text">{{ p.note }}</div>{% endif %}
+  </td>
+  <td>{{ dt(p.scheduled_at) }}</td>
+  <td>{{ badge(p.status) }}<div class="muted small">{{ p.privacy }}</div></td>
+  <td>{% if p.youtube_url %}<a href="{{ p.youtube_url }}" target="_blank" rel="noopener">Watch on YouTube</a><div class="muted small">Published {{ dt(p.published_at) }}</div>{% else %}&mdash;{% endif %}</td>
+  {% if with_actions %}
+  <td class="actions">
+    {% if p.status in ('scheduled', 'failed') %}
+      <a class="btn btn-small" href="/posts/{{ p.id }}/edit">Edit</a>
+      {% if p.video %}
+      <form method="post" action="/posts/{{ p.id }}/run-now">{{ csrf() }}<button class="btn btn-small btn-primary">{{ 'Retry' if p.status == 'failed' else 'Publish now' }}</button></form>
+      {% endif %}
+    {% endif %}
+    {% if p.status != 'pending' %}
+      <form method="post" action="/posts/{{ p.id }}/delete" data-confirm="Remove this post?">{{ csrf() }}<button class="btn btn-small btn-danger">Delete</button></form>
+    {% endif %}
+  </td>
+  {% endif %}
+</tr>
+{% endmacro %}

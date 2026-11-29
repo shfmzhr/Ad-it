@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}{{ project.name }}{% endblock %}
+{% block content %}
+<p><a href="/projects">&larr; Projects</a></p>
+<h1>{{ project.name }}</h1>
+
+<div class="split">
+  <div>
+    <h2>Product images ({{ project.images|length }})</h2>
+    {% if project.images %}
+    <div class="gallery">
+      {% for img in project.images %}
+      <figure>
+        <a href="/media/{{ img.storage_key }}" target="_blank"><img src="/media/{{ img.storage_key }}" alt="{{ img.filename }}" loading="lazy"></a>
+        <form method="post" action="/projects/{{ project.id }}/images/{{ img.id }}/delete" data-confirm="Remove this image?">{{ m.csrf() }}<button class="btn btn-small btn-danger">Remove</button></form>
+      </figure>
+      {% endfor %}
+    </div>
+    {% else %}<p class="muted">No images yet.</p>{% endif %}
+    <form method="post" action="/projects/{{ project.id }}/images" enctype="multipart/form-data" class="card stack">
+      {{ m.csrf() }}
+      <label>Add images (JPG, PNG, WEBP &mdash; select several at once)
+        <input type="file" name="images" accept="image/jpeg,image/png,image/webp" multiple required></label>
+      <button class="btn btn-primary">Upload images</button>
+    </form>
+
+    <h2>Videos for this project ({{ videos|length }})</h2>
+    {% if videos %}
+    <ul class="list">
+      {% for v in videos %}<li><a href="/videos/{{ v.id }}">{{ v.label }}</a> <span class="muted small">{{ m.size(v.size_bytes) }}</span> &middot; <a href="/videos/{{ v.id }}/schedule">Schedule</a></li>{% endfor %}
+    </ul>
+    {% else %}<p class="muted">No videos yet.</p>{% endif %}
+    <form method="post" action="/videos/upload" enctype="multipart/form-data" class="card stack">
+      {{ m.csrf() }}
+      <input type="hidden" name="project_id" value="{{ project.id }}">
+      <input type="hidden" name="next" value="/projects/{{ project.id }}">
+      <label>Upload video(s) generated with any external tool
+        <input type="file" name="videos" accept="video/*" multiple required></label>
+      <button class="btn btn-primary">Upload videos</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h3>Product details</h3>
+    <form method="post" action="/projects/{{ project.id }}/edit" class="stack">
+      {{ m.csrf() }}
+      <label>Project name * <input name="name" value="{{ project.name }}" maxlength="120" required></label>
+      <label>Video title (YouTube) <input name="title" value="{{ project.title }}" maxlength="100"></label>
+      <label>Description <textarea name="description" rows="5">{{ project.description }}</textarea></label>
+      <label>Tags (comma separated) <input name="tags" value="{{ project.tags }}"></label>
+      <label>Product link <input name="product_url" value="{{ project.product_url }}"></label>
+      <label>Price <input name="price" value="{{ project.price }}" maxlength="60"></label>
+      <button class="btn btn-primary">Save details</button>
+    </form>
+    <hr>
+    <form method="post" action="/projects/{{ project.id }}/delete" data-confirm="Delete this project and its images? Videos are kept.">{{ m.csrf() }}<button class="btn btn-danger">Delete project</button></form>
+  </div>
+</div>
+{% endblock %}
